@@ -1,5 +1,7 @@
 {
   "catalog": {
+    "jeans": ["apparel", 8400, "M", "blue"],
+    "jacket": ["apparel", 14500, "M", "black"],
     "tee": [
       "apparel",
       3200,
@@ -26,6 +28,8 @@
     ]
   },
   "inventory": [
+    {"sku":"jeans-L-blue","product":"jeans","size":"L","color":"blue","atp":4,"price":8400},
+    {"sku":"jeans-S-blue","product":"jeans","size":"S","color":"blue","atp":2,"price":8400},
     {
       "sku": "tee-S-blue",
       "product": "tee",
@@ -150,6 +154,8 @@
     }
   },
   "orders": {
+    "2010": {"sku":"jeans","days":5},
+    "2011": {"sku":"jacket","days":39},
     "1001": {
       "quantity": 2,
       "discount": 800,
@@ -177,7 +183,8 @@
       "sku": "bag",
       "days": 4,
       "quantity": 3,
-      "paid": 28800
+      "paid": 28800,
+      "inspected": 3
     },
     "2004": {
       "sku": "tee",

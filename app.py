@@ -11,9 +11,13 @@ from openai import OpenAIError
 
 from voxcart.commerce import commerce, seed_examples
 from voxcart.context import prepare
+from voxcart.dashboard import customer_panel, dashboard, login
 from voxcart.decisions import money
 from voxcart.graph import build
+from voxcart.hitl import recover
 from voxcart.knowledge import ingest, migrate
+from voxcart.ledger import setup
+from voxcart.preview import navigate_preview, walkthrough
 from voxcart.store import CUSTOMERS, PRODUCTS, Store
 from voxcart.views import diagnostics_access, results
 
@@ -29,18 +33,34 @@ st.set_page_config(
 def connect(url, phase):
     db = Store(url)
     db.setup()
-    if phase == 2:
+    if phase >= 2:
         seed_examples(db)
         if os.getenv("AUTO_INGEST", "0" if db.pg else "1") == "1":
             ingest(db)
         else:
             migrate(db)
+    if phase == 3:
+        setup(db)
     return db
 
 
 def main():
-    phase = 1 if os.getenv("VOXCART_PHASE") == "1" else 2
+    phase = int(os.getenv("VOXCART_PHASE", "2"))
+    if phase not in (1, 2, 3):
+        raise ValueError("Unknown application phase")
+    if st.query_params.get("preview") == "phase3":
+        walkthrough()
+        return
+    user = login() if phase == 3 else None
     db = connect(os.getenv("DATABASE_URL") or "voxcart.sqlite", phase)
+    if user:
+        if recover(db):
+            st.warning(
+                "Some actions are awaiting recovery. Refresh status before submitting a new request."
+            )
+        if user.role != "CUSTOMER":
+            dashboard(db, user)
+            return
     session = st.session_state
 
     def select_thread(tid=None):
@@ -48,11 +68,15 @@ def main():
 
     with st.sidebar:
         st.markdown("## :material/shopping_bag: VoxCart")
-        cid = st.selectbox(
-            "Demo customer",
-            list(CUSTOMERS),
-            format_func=CUSTOMERS.get,
-            on_change=select_thread,
+        cid = (
+            user.customer
+            if user
+            else st.selectbox(
+                "Demo customer",
+                list(CUSTOMERS),
+                format_func=lambda key: CUSTOMERS[key],
+                on_change=select_thread,
+            )
         )
         st.button(
             "New conversation",
@@ -61,10 +85,13 @@ def main():
             on_click=select_thread,
         )
         admin = diagnostics_access() if phase == 2 else False
+        prefix = f"[P{phase}] " if phase >= 2 else ""
         threads = {
-            k: v.removeprefix("[P2] ")
+            k: v.removeprefix(prefix)
             for k, v in db.threads(cid).items()
-            if v.startswith("[P2] ") == (phase == 2)
+            if (
+                v.startswith(prefix) if prefix else not v.startswith(("[P2] ", "[P3] "))
+            )
         }
         tid = session.get("thread")
         if tid not in threads:
@@ -97,8 +124,16 @@ def main():
         if phase == 2
         else "Demo store · All transactions are simulated. Use fictional details only."
     )
+    if phase == 2:
+        st.button(
+            "Explore Phase 3 approvals",
+            icon=":material/fact_check:",
+            on_click=navigate_preview,
+            args=(True,),
+            type="primary",
+        )
     orders = db.orders(cid)
-    details = commerce()["orders"] if phase == 2 else {}
+    details = commerce()["orders"] if phase >= 2 else {}
     with st.expander("Your orders", icon=":material/package_2:", expanded=not tid):
         for oid, order in orders.items():
             left, middle, right = st.columns([2, 5, 3], border=True)
@@ -124,7 +159,7 @@ def main():
         return {"configurable": {"thread_id": thread_id}}
 
     with db.saver() as saver:
-        graph = build(db, saver, phase=phase)
+        graph = build(db, saver, phase=phase, principal=user)
         snapshot = graph.get_state(config(tid)) if tid else None
         state = snapshot.values if snapshot else {}
         pending = bool(snapshot and snapshot.next)
@@ -156,12 +191,16 @@ def main():
                 else ":material/person:",
             ):
                 st.text(content)
-        if state:
+        if tid and state:
             st.caption(f"{state.get('mode', '')} · Thread {tid[:8]}")
         if phase == 2:
             results(state, admin)
             pending = False
-        elif pending and snapshot.interrupts:
+        elif user and tid:
+            customer_panel(db, user, tid)
+            if pending:
+                retry = st.button("Resume assessment")
+        elif snapshot and pending and snapshot.interrupts:
             request = snapshot.interrupts[0].value
             with st.container(border=True):
                 st.subheader("Review your request")
@@ -186,11 +225,11 @@ def main():
         if prompt or decision is not None or retry:
             safe = (
                 prepare(cid, prompt)
-                if phase == 2
+                if phase >= 2
                 else {"customer": cid, "text": prompt}
             )
             if not tid:
-                tid = db.create(cid, "[P2] " + safe["text"] if phase == 2 else prompt)
+                tid = db.create(cid, prefix + safe["text"])
                 select_thread(tid)
             data = None
             if prompt:
@@ -204,6 +243,8 @@ def main():
 
 try:
     main()
+except PermissionError:
+    st.error("Access denied. Check the signed-in account and assigned role.")
 except (
     sqlite3.Error,
     psycopg.Error,

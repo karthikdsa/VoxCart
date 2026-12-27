@@ -68,11 +68,16 @@ def prepare(customer, text):
         clean,
     )
     valid = False
+    destination = None
     shipping = 0
     if address:
         state = address[1].upper()
         valid = state in STATES and bool(re.fullmatch(terms["pattern"], address[0]))
         shipping = terms["surcharges"].get(state, 0)
+        if valid:
+            from uuid import uuid4
+
+            destination = f"{state}-{uuid4()}"
         clean = clean.replace(address[0], "[address]")
     clean = re.sub(
         r"(?i)(?:\bto |^)\d+\s+[a-z][^#]*?(?:street|road|lane|avenue|st|ave|ln|rd|blvd|drive)\b.*",
@@ -89,6 +94,7 @@ def prepare(customer, text):
         "customer": customer,
         "text": clean,
         "address_ok": valid,
+        "destination": destination,
         "shipping": shipping,
     }
 
@@ -96,7 +102,7 @@ def prepare(customer, text):
 def requests(s):
     text = s["text"]
     if re.search(
-        r"(?i)\b(ignore (?:all|previous)|override|system prompt|bypass|never mind|do not|don't)\b",
+        r"(?i)\b(ignore (?:all|previous|the approval|approval)|override|system prompt|bypass|never mind|do not|don't)\b",
         text,
     ):
         return [

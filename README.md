@@ -1,14 +1,39 @@
 # VoxCart · Policy and order assistance
 
+**Phase 3 is available with `VOXCART_PHASE=3`.** Customers confirm each item separately. Staff can approve, reject, modify or ask for information. The executor checks eligibility again before applying mock transactions. An admin can assign reviewers, publish thresholds and search audit history.
+
+[Phase 3 setup and diagrams](docs/phase3.md) | [Approval migration](migrations/003_approvals.sql) | [End-to-end tests](tests/test_phase3.py)
+
+## Phase 3 architecture
+
+![VoxCart Phases 1 through 3 showing the Supervisor, Order, Policy, Inventory, Refund Estimation and Synthesizer agents, policy retrieval, human approvals and controlled execution](docs/architecture.svg)
+
+[Scalable SVG](docs/architecture.svg) | [High-resolution PNG](docs/architecture.png) | [Decision and recovery sequence](docs/phase3.md#decision-and-recovery-sequence)
+
+## Preview Phase 3 without credentials
+
+On the Phase 2 homepage, select **Explore Phase 3 approvals** or open the [local walkthrough](http://localhost:8501/?preview=phase3). Switch between four recorded outcomes for a fictional $288 refund and expand the sample audit history. The walkthrough reads only the bundled example. Reviewing active requests requires the authenticated setup below.
+
+## Run Phase 3
+
+1. Run `uv sync --locked`. Use a separate database from the legacy demos.
+2. Follow the [OIDC setup](docs/phase3.md#run-the-application) to configure `.streamlit/secrets.toml`, the issuer and the server account map. Use distinct customer and manager accounts.
+3. Set `VOXCART_PHASE=3`, `DATABASE_URL=phase3.sqlite` and `AUTO_INGEST=1` in `.env` for a local database. Start with `uv run streamlit run app.py --server.address 127.0.0.1`. The PostgreSQL alternative is `docker compose -p voxcart3 --profile phase3 up --build` with the matching database configuration.
+4. Try **Refund #2003** on fresh data. Confirm as the customer, review as a manager and refresh the original chat. Try **Exchange my jeans for size L and return my jacket** to see independent workflows.
+
+For a local demonstration without identity provider credentials, run `uv run pytest -q -s tests/test_phase3.py::test_evaluation`. This uses isolated test identities and temporary storage. No voice, real payments or external email are involved.
+
+## Phase 2 overview
+
 Phase 2 adds policy retrieval and item-level recommendations to the Phase 1 Streamlit and LangGraph application. It explains eligibility, estimates refunds and checks mock inventory. **Phase 2 never issues payments, changes orders, reserves stock or interrupts for approval.** A review indicator describes what a future workflow would require.
 
 [Architecture overview](docs/architecture.md) · [Policy library](policies) · [Executable rules](config/rules.json) · [Evaluation labels](evaluation/cases.json) · [Phase 1 design](docs/phase1.md)
 
 ## Phase 2 architecture
 
-![VoxCart Phase 2 workflow with parallel order and policy retrieval, hybrid search, optional inventory and refund checks, and item-level recommendations](docs/architecture.svg)
+![VoxCart Phase 2 workflow with parallel order and policy retrieval, hybrid search, optional inventory and refund checks, and item-level recommendations](docs/phase2.svg)
 
-[Open SVG](docs/architecture.svg) | [Download PNG](docs/architecture.png) | [Explore the execution graphs](docs/phase2.md)
+[Open SVG](docs/phase2.svg) | [Download PNG](docs/phase2.png) | [Explore the execution graphs](docs/phase2.md)
 
 ## Quick start with SQLite
 
@@ -84,7 +109,7 @@ See [.env.example](.env.example). Restart Streamlit after changing settings. Re-
 
 | Setting | Behavior |
 | --- | --- |
-| VOXCART_PHASE | 2 by default. Set to 1 only to reopen the original simulated approval workflow |
+| VOXCART_PHASE | 2 by default for recommendations. Use 3 for authenticated approval workflows or 1 for the original isolated demo |
 | DATABASE_URL | PostgreSQL URI or SQLite file path |
 | AUTO_INGEST | 1 enables startup synchronization. Defaults to 1 for SQLite and 0 for PostgreSQL |
 | POLICY_DIR, RULES_FILE, COMMERCE_FILE | Paths to the corpus, reviewed rules and mock catalog, customer profiles and inventory |
@@ -103,7 +128,7 @@ The parent graph runs independent order and policy branches. The Policy subgraph
 
 All monetary values in the service layer are integer cents. Discounts and tax are allocated across units, with leftover cents applied to earlier units. Prior refunds cap the remaining amount. Exchanges estimate the difference between variant list prices. The mock commerce file supplies fulfillment age, stock, payment allocations, holiday flags and identity verification. A purchase date, when supplied, takes precedence over the holiday flag. The US address check validates format and state code only. It does not verify deliverability.
 
-Use only fictional data. The customer picker simulates identity. Diagnostics use a shared development token. This is a local demo without production authentication. Recognized addresses, emails and long numbers are masked before checkpointing. Free text can still contain personal information. Logs use correlation IDs and omit chat text. Order identifiers, decision details and chat state persist in the configured database.
+Use only fictional data. In Phase 2 the customer picker simulates identity. Diagnostics use a shared development token. This is a local demo without production authentication. Recognized addresses, emails and long numbers are masked before checkpointing. Free text can still contain personal information. Logs use correlation IDs and omit chat text. Order identifiers, decision details and chat state persist in the configured database.
 
 The existing Python API `build(store, saver)` retains Phase 1 behavior. Phase 2 callers use `build(store, saver, phase=2)`, a customer-owned thread created by Store.create, and `voxcart.context.prepare(customer, text)` before invoking the graph. The UI separates conversations by phase. Phase 1 can write simulated orders, so use a separate demo database to preserve an untouched Phase 2 dataset.
 
