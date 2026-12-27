@@ -1,0 +1,9 @@
+.venv/
+.uv-cache/
+.pg-test/
+.env
+*.sqlite*
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.streamlit/secrets.toml
