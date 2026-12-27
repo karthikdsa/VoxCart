@@ -10,6 +10,7 @@
 !policies/*.md
 !voxcart/
 !voxcart/*.py
+!voxcart/*.js
 !.streamlit/
 !.streamlit/config.toml
 .streamlit/secrets.toml

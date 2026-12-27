@@ -14,10 +14,14 @@ def diagnostics_access():
     return hmac.compare_digest(token.encode(), supplied.encode())
 
 
-def results(state, admin):
+def results(state, admin, *, controlled=False):
     if not state.get("decisions"):
         return
-    st.caption("LATEST ASSESSMENT   /   No payment, reservation or order change")
+    st.caption(
+        "Assessment at proposal time"
+        if controlled
+        else "LATEST ASSESSMENT   /   No payment, reservation or order change"
+    )
     for decision, job in zip(state["decisions"], state["jobs"], strict=True):
         with st.container(border=True):
             label = decision["intent"].title()
@@ -35,7 +39,7 @@ def results(state, admin):
             st.badge(status.replace("_", " ").title(), color=color)
             st.text(decision["explanation"])
             st.caption(decision["next_action"])
-            if decision["approval"]:
+            if decision["approval"] and not controlled:
                 st.warning(
                     "Human review required. This demo cannot submit an approval."
                 )
@@ -49,7 +53,8 @@ def results(state, admin):
                     [
                         {"Component": k.title(), "Amount": money(refund[k])}
                         for k in ("original", "discount", "tax", "fee", "prior")
-                    ]
+                    ],
+                    alt="Refund breakdown",
                 )
                 st.caption("Prior refunds reduce the remaining payment balance.")
             stock = decision["inventory"]

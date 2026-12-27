@@ -29,5 +29,36 @@ services:
       DATABASE_URL: postgresql://voxcart:${POSTGRES_PASSWORD}@postgres:5432/voxcart
     volumes:
       - ./.streamlit/secrets.toml:/app/.streamlit/secrets.toml:ro
+  voice:
+    profiles: ["phase4"]
+    build: .
+    ports:
+      - "127.0.0.1:8501:8501"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      realtime:
+        condition: service_started
+    env_file: .env
+    environment:
+      VOXCART_PHASE: "4"
+      AUTO_INGEST: "1"
+      DATABASE_URL: postgresql://voxcart:${POSTGRES_PASSWORD}@postgres:5432/voxcart
+    volumes:
+      - ./.streamlit/secrets.toml:/app/.streamlit/secrets.toml:ro
+  realtime:
+    profiles: ["phase4"]
+    build: .
+    command: ["/app/.venv/bin/python", "-m", "voxcart.realtime"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8766:8766"
+    env_file: .env
+    environment:
+      VOICE_BIND: 0.0.0.0
+      VOICE_PORT: "8766"
+      DATABASE_URL: postgresql://voxcart:${POSTGRES_PASSWORD}@postgres:5432/voxcart
 volumes:
   orders:

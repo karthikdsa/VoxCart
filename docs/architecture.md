@@ -1,12 +1,20 @@
 # VoxCart architecture
 
-## Phases 1 through 3 | Agents, policy retrieval and approvals
+## Phases 1 through 4 | Voice, agents, policy retrieval and approvals
 
-![VoxCart Phases 1 through 3 showing the Supervisor, Order, Policy, Inventory, Refund Estimation and Synthesizer agents, policy retrieval, human approvals and controlled execution](architecture.svg)
+![VoxCart Phases 1 through 4 showing the Supervisor, Order, Policy, Inventory, Refund Estimation and Synthesizer agents, policy retrieval, human approvals and controlled execution](architecture.svg)
 
-[Scalable SVG](architecture.svg) | [High-resolution PNG](architecture.png) | [Detailed workflow and sequence](phase3.md#architecture)
+[Scalable SVG](architecture.svg) | [High-resolution PNG](architecture.png) | [Phase 3 workflow details](phase3.md#workflow-details) | [Decision and recovery sequence](phase3.md#decision-and-recovery-sequence)
 
-Start at the **Supervisor agent** in the upper left. It routes requests to the Order and Policy subgraphs in parallel. The upper right expands the Policy subgraph into vector search, BM25, rank fusion and evidence validation. The dispatcher selects the Inventory agent, Refund Estimation agent, both or neither. The Synthesizer combines the results before the business rules evaluate each item.
+Start with [Phase 4 voice and text](phase4.md). Streamlit authenticates the customer. Recorded voice uses reviewed transcripts and spoken summaries. Realtime uses a WebRTC audio connection and a Python server that validates tool calls against the final transcript. All three modes share conversation IDs, turn records and the original approval ledger. See the [Phase 3 diagram](phase3.svg) for the underlying text workflow.
+
+Follow the **Supervisor agent** on the left. It routes requests to the Order and Policy subgraphs in parallel. The upper right expands the Policy subgraph into vector search, BM25, rank fusion and evidence validation. The dispatcher selects the Inventory agent, Refund Estimation agent, both or neither. The Synthesizer combines the results before the business rules evaluate each item.
+
+<a id="phases-1-through-3--agents-policy-retrieval-and-approvals"></a>
+
+## Phase 3 architecture
+
+[Phase 3 SVG](phase3.svg) | [Phase 3 PNG](phase3.png) | [Review walkthrough](phase3.md#walk-through-a-review) | [Related links](phase3.md#related-links)
 
 Follow the proposals down to the **Phase 3 approval workflow**. The customer confirms the terms, and staff review follows when required. Both paths reach the executor on the right. The bottom panels show how decisions, checkpoints and receipts survive a restart.
 
