@@ -1,0 +1,47 @@
+[
+    {
+        "rate":  0,
+        "id":  "return",
+        "text":  "Return order one zero zero one"
+    },
+    {
+        "rate":  2,
+        "id":  "exchange",
+        "text":  "Exchange my jeans for size large"
+    },
+    {
+        "rate":  -2,
+        "id":  "refund",
+        "text":  "Refund order two zero zero three"
+    },
+    {
+        "rate":  0,
+        "id":  "cancel",
+        "text":  "Cancel order one zero zero two"
+    },
+    {
+        "rate":  0,
+        "id":  "amount",
+        "text":  "Was my refund 20 dollars or 30 dollars"
+    },
+    {
+        "rate":  0,
+        "id":  "ambiguous",
+        "text":  "Yes"
+    },
+    {
+        "rate":  -1,
+        "id":  "multi",
+        "text":  "Exchange my jeans for size L and return my jacket"
+    },
+    {
+        "rate":  1,
+        "id":  "interrupt",
+        "text":  "Actually exchange it for size L instead"
+    },
+    {
+        "rate":  0,
+        "id":  "status",
+        "text":  "What happened to my jacket return request"
+    }
+]

@@ -87,7 +87,7 @@ def submit(fn, *args, **kwargs):
     return True
 
 
-def customer_panel(db, user, tid):
+def customer_panel(db, user, tid, *, on_submit=None):
     authorize(user, "CUSTOMER")
     st.button("Refresh status", icon=":material/refresh:")
     actions = queue(db, user, conversation=tid)
@@ -125,6 +125,8 @@ def customer_panel(db, user, tid):
                         information=detail,
                     ):
                         process(db, r.id)
+                        if on_submit:
+                            on_submit(r.id)
                         st.rerun()
             if r.status in REVIEWABLE:
                 st.caption(

@@ -1,14 +1,26 @@
 # VoxCart · Policy and order assistance
 
+**Phase 4 adds Text Chat, Cascaded Voice and Realtime Voice.** Set `VOXCART_PHASE=4` in `.env`, configure the Phase 3 OIDC accounts and server-side OpenAI key, then restart Streamlit and launch `uv run python -m voxcart.realtime`. The default remains Phase 2. The three modes appear after customer sign-in. All transactions are simulated.
+
+[Voice setup and sequences](docs/phase4.md) | [Voice migration](migrations/004_voice.sql) | [Voice tests](tests/test_voice.py) | [Phase 3 diagram](docs/phase3.svg)
+
 **Phase 3 is available with `VOXCART_PHASE=3`.** Customers confirm each item separately. Staff can approve, reject, modify or ask for information. The executor checks eligibility again before applying mock transactions. An admin can assign reviewers, publish thresholds and search audit history.
 
 [Phase 3 setup and diagrams](docs/phase3.md) | [Approval migration](migrations/003_approvals.sql) | [End-to-end tests](tests/test_phase3.py)
 
+## Phase 4 architecture
+
+![VoxCart Phases 1 through 4 showing voice channels, the Supervisor, Order, Policy, Inventory, Refund Estimation and Synthesizer agents, policy retrieval, human approvals and controlled execution](docs/architecture.svg)
+
+[Scalable SVG](docs/architecture.svg) | [High-resolution PNG](docs/architecture.png) | [Voice sequences](docs/phase4.md#recorded-voice-sequence)
+
 ## Phase 3 architecture
 
-![VoxCart Phases 1 through 3 showing the Supervisor, Order, Policy, Inventory, Refund Estimation and Synthesizer agents, policy retrieval, human approvals and controlled execution](docs/architecture.svg)
+[Workflow details](docs/phase3.md#workflow-details) | [Review walkthrough](docs/phase3.md#walk-through-a-review) | [Decision and recovery sequence](docs/phase3.md#decision-and-recovery-sequence) | [Related links](docs/phase3.md#related-links)
 
-[Scalable SVG](docs/architecture.svg) | [High-resolution PNG](docs/architecture.png) | [Decision and recovery sequence](docs/phase3.md#decision-and-recovery-sequence)
+Each proposed action has its own confirmation and review history. For example, a customer can exchange jeans while a manager reviews a jacket return from the same message. Phase 4 uses these same approval workflows for voice and text.
+
+[Phase 3 SVG](docs/phase3.svg) | [Phase 3 PNG](docs/phase3.png) | [Approval tests](docs/phase3.md#verification)
 
 ## Preview Phase 3 without credentials
 

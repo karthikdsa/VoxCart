@@ -1,6 +1,6 @@
 # Phase 3 · Human approval and controlled execution
 
-[Setup](#run-the-application) · [Workflow](#architecture) · [Tests](#verification) · [Phase 2 retrieval](phase2.md)
+[Setup](#run-the-application) · [Architecture](#architecture) | [Workflow details](#workflow-details) | [Decision and recovery](#decision-and-recovery-sequence) | [Related links](#related-links) · [Tests](#verification) · [Phase 2 retrieval](phase2.md)
 
 Use fictional information. All commerce operations, warehouse checks and email deliveries are simulated. The default application mode remains Phase 2. Use a separate Phase 3 database and keep the unauthenticated legacy demos isolated from it.
 
@@ -49,11 +49,19 @@ The first authenticated app run initializes the existing LangGraph saver, seeds 
 
 ## Architecture
 
-![VoxCart Phases 1 through 3 showing the Supervisor, Order, Policy, Inventory, Refund Estimation and Synthesizer agents, policy retrieval, human approvals and controlled execution](architecture.svg)
+![VoxCart Phases 1 through 3 showing the Supervisor, Order, Policy, Inventory, Refund Estimation and Synthesizer agents, policy retrieval, human approvals and controlled execution](phase3.svg)
 
-[Scalable SVG](architecture.svg) | [High-resolution PNG](architecture.png)
+[Scalable SVG](phase3.svg) | [High-resolution PNG](phase3.png)
 
 ### Workflow details
+
+1. **Verify the account.** The server maps the signed-in identity to a customer, reviewer or admin. Customers can access only their own orders.
+2. **Assess each item.** The supervisor runs order lookup and policy retrieval in parallel. The workflow checks inventory or estimates a refund where needed. Missing details go back to the customer.
+3. **Confirm the proposal.** Each actionable item pauses in its own LangGraph thread. Declining ends that proposal. Confirming sends it to staff review or directly to the executor according to the approval rules.
+4. **Resolve staff review.** An authorized reviewer can approve, reject, ask for evidence or modify the terms. Changed terms require a new customer confirmation. Other items can proceed independently.
+5. **Resume and verify.** The executor checks the latest authorization and order conditions. A successful mock transaction and its receipt are saved together. After a restart, recovery checks the ledger and checkpoints before resuming work.
+
+See the [review walkthrough](#walk-through-a-review) for sample orders and the [decision and recovery sequence](#decision-and-recovery-sequence) for the handoff between services.
 
 ```mermaid
 flowchart TD
@@ -138,6 +146,14 @@ sequenceDiagram
 [The executor](../voxcart/executor.py) checks the confirmed payload, reviewer record, current account role, effective policy, limits, quantity, order status, inventory reservations and refund balance. PostgreSQL locks the order and controls during the write. SQLite uses an immediate write transaction. Mock commerce operations share a database transaction with the execution receipt. Ambiguous timeouts are reconciled by receipt key. A missing local receipt after rollback is recorded as failure. A future external payment API would need its own authoritative reconciliation endpoint.
 
 [The ledger](../voxcart/ledger.py) records immutable audit events, lifecycle transitions, in-app messages and simulated email rows. Audit events use internal IDs and reason codes. Free-form messages and evidence can still contain personal information despite masking. Use fictional references only. No external email or payment is sent.
+
+## Related links
+
+- [Phase 3 architecture](#architecture) | [SVG](phase3.svg) | [PNG](phase3.png) | [Current architecture](architecture.md)
+- [Run Phase 3](#run-the-application) | [Review walkthrough](#walk-through-a-review) | [Verification](#verification) | [End-to-end tests](../tests/test_phase3.py)
+- [Approval rules](../voxcart/approval.py) | [Customer and reviewer dashboard](../voxcart/dashboard.py) | [Review decisions](../voxcart/review.py)
+- [Interrupt and resume](../voxcart/hitl.py) | [Controlled executor](../voxcart/executor.py) | [Audit ledger](../voxcart/ledger.py) | [Database migration](../migrations/003_approvals.sql)
+- [Phase 2 policy retrieval](phase2.md) | [Phase 4 voice integration](phase4.md) | [Project overview](../README.md)
 
 ## Verification
 
