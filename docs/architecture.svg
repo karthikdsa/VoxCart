@@ -1,46 +1,103 @@
-﻿<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1050" viewBox="0 0 1200 1050" role="img" aria-labelledby="title desc">
-<title id="title">VoxCart · Phase 1 architecture</title>
-<desc id="desc">Streamlit invokes a LangGraph supervisor. Order and policy lookups run concurrently. The synthesizer answers or pauses for customer review. Only approved changes reach the store. Checkpoints and business records share a PostgreSQL or SQLite backend.</desc>
-<defs><marker id="flow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#166f68"/></marker><marker id="data" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#75899a"/></marker></defs>
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="1350" viewBox="0 0 1320 1350" role="img" aria-labelledby="title desc">
+<title id="title">VoxCart Phase 2 architecture</title>
+<desc id="desc">Streamlit submits a customer request. LangGraph retrieves order facts and policy evidence in parallel. Vector and BM25 results are fused and checked against reviewed rules. Optional inventory and refund checks feed a deterministic item-level decision. Streamlit displays recommendations without executing transactions.</desc>
+<defs><marker id="m0" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#167468"/></marker><marker id="m1" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#6958a5"/></marker><marker id="m2" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#577083"/></marker></defs>
 <g font-family="Segoe UI, Arial, sans-serif">
-<rect x="0" y="0" width="1200" height="1050" rx="0" fill="#ffffff" stroke="none" stroke-width="1.5"/>
-<text x="34" y="53" font-size="34" fill="#123443" font-weight="700" text-anchor="start">VoxCart   /   Order assistance</text>
-<text x="36" y="86" font-size="15" fill="#17665c" font-weight="700" text-anchor="start">PHASE 1     •     TEXT CHAT     /     LANGGRAPH WORKFLOW</text>
-<path d="M810 56h48" stroke="#166f68" stroke-width="2.5"  fill="none" marker-end="url(#flow)"/><text x="869" y="62" font-size="16" fill="#345564" font-weight="500" text-anchor="start">Control</text><path d="M965 56h48" stroke="#75899a" stroke-width="2.5" stroke-dasharray="6 5" fill="none" marker-end="url(#data)"/><text x="1024" y="62" font-size="16" fill="#345564" font-weight="500" text-anchor="start">Dependency</text>
-<rect x="24" y="220" width="828" height="806" rx="22" fill="#f3f7fa" stroke="#d3e0e6" stroke-width="1.5"/>
-<text x="50" y="254" font-size="15" fill="#446575" font-weight="700" text-anchor="start">LANGGRAPH   /   SHARED STATE</text>
-<rect x="875" y="405" width="302" height="621" rx="22" fill="#f0f6f4" stroke="#c5ddd6" stroke-width="1.5"/>
-<text x="1026" y="444" font-size="16" fill="#126157" font-weight="700" text-anchor="middle">PERSISTENCE</text>
-<text x="1026" y="475" font-size="21" fill="#183e40" font-weight="700" text-anchor="middle">PostgreSQL or SQLite</text>
-<text x="1026" y="502" font-size="16" fill="#173846" font-weight="400" text-anchor="middle">One backend per deployment</text>
-<rect x="258" y="112" width="360" height="88" rx="14" fill="#e1f6ef" stroke="#84c8b9" stroke-width="1.5"/><text x="438" y="148" font-size="22" fill="#105c53" font-weight="700" text-anchor="middle">Streamlit chat</text><text x="438" y="177" font-size="16" fill="#105c53" font-weight="400" text-anchor="middle">Customer • thread ID • message</text>
-<rect x="258" y="275" width="360" height="88" rx="14" fill="#e1f6ef" stroke="#84c8b9" stroke-width="1.5"/><text x="438" y="311" font-size="22" fill="#105c53" font-weight="700" text-anchor="middle">Supervisor</text><text x="438" y="340" font-size="16" fill="#105c53" font-weight="400" text-anchor="middle">Classify intent and recover context</text>
-<rect x="875" y="275" width="302" height="88" rx="14" fill="#eeeafd" stroke="#bdb2e3" stroke-width="1.5"/><text x="1026" y="311" font-size="22" fill="#4a3983" font-weight="700" text-anchor="middle">Intent extraction</text><text x="1026" y="340" font-size="16" fill="#4a3983" font-weight="400" text-anchor="middle">Local rules • optional OpenAI</text>
-<path d="M438 200V274" stroke="#166f68" stroke-width="2.5"  fill="none" marker-end="url(#flow)"/><path d="M618 319H874" stroke="#75899a" stroke-width="2.5" stroke-dasharray="6 5" fill="none" marker-end="url(#data)"/>
-<text x="438" y="400" font-size="14" fill="#166f68" font-weight="700" text-anchor="middle">ORDER REQUEST   /   PARALLEL</text>
-<path d="M438 363V374H196V436" stroke="#166f68" stroke-width="2.5"  fill="none" marker-end="url(#flow)"/><path d="M438 374H561V436" stroke="#166f68" stroke-width="2.5"  fill="none" marker-end="url(#flow)"/>
-<rect x="48" y="437" width="296" height="88" rx="14" fill="#ffffff" stroke="#bbced4" stroke-width="1.5"/><text x="196" y="473" font-size="22" fill="#153b48" font-weight="700" text-anchor="middle">Order subgraph</text><text x="196" y="502" font-size="16" fill="#153b48" font-weight="400" text-anchor="middle">Read the customer’s order</text>
-<rect x="413" y="437" width="296" height="88" rx="14" fill="#ffffff" stroke="#bbced4" stroke-width="1.5"/><text x="561" y="473" font-size="22" fill="#153b48" font-weight="700" text-anchor="middle">Policy subgraph</text><text x="561" y="502" font-size="16" fill="#153b48" font-weight="400" text-anchor="middle">Look up the action rule</text>
-<path d="M196 525V559H345V599" stroke="#166f68" stroke-width="2.5"  fill="none" marker-end="url(#flow)"/><path d="M561 525V559H525V599" stroke="#166f68" stroke-width="2.5"  fill="none" marker-end="url(#flow)"/>
-<path d="M618 344H780V644H619" stroke="#166f68" stroke-width="2.5"  fill="none" marker-end="url(#flow)"/>
-<text x="719" y="395" font-size="16" fill="#173846" font-weight="400" text-anchor="middle">Help or</text><text x="719" y="416" font-size="16" fill="#173846" font-weight="400" text-anchor="middle">policy</text>
-<rect x="258" y="600" width="360" height="88" rx="14" fill="#e1f6ef" stroke="#84c8b9" stroke-width="1.5"/><text x="438" y="636" font-size="22" fill="#105c53" font-weight="700" text-anchor="middle">Synthesizer</text><text x="438" y="665" font-size="16" fill="#105c53" font-weight="400" text-anchor="middle">Check eligibility and missing details</text>
-<rect x="48" y="756" width="294" height="88" rx="14" fill="#ffffff" stroke="#bbced4" stroke-width="1.5"/><text x="195" y="792" font-size="22" fill="#153b48" font-weight="700" text-anchor="middle">Reply in chat</text><text x="195" y="821" font-size="16" fill="#153b48" font-weight="400" text-anchor="middle">Answer, clarify or explain denial</text>
-<path d="M310 688V721H195V755" stroke="#166f68" stroke-width="2.5"  fill="none" marker-end="url(#flow)"/>
-<rect x="412" y="756" width="406" height="88" rx="14" fill="#fff1d4" stroke="#e5b663" stroke-width="1.5"/><text x="615" y="792" font-size="22" fill="#844310" font-weight="700" text-anchor="middle">Customer review</text><text x="615" y="821" font-size="16" fill="#844310" font-weight="400" text-anchor="middle">Pause • approve or decline • resume</text>
-<path d="M563 688V755" stroke="#166f68" stroke-width="2.5"  fill="none" marker-end="url(#flow)"/><text x="578" y="727" font-size="16" fill="#17665c" font-weight="600" text-anchor="start">Proposal</text>
-<rect x="412" y="901" width="406" height="88" rx="14" fill="#e1f6ef" stroke="#84c8b9" stroke-width="1.5"/><text x="615" y="937" font-size="22" fill="#105c53" font-weight="700" text-anchor="middle">Execute decision</text><text x="615" y="966" font-size="16" fill="#105c53" font-weight="400" text-anchor="middle">Apply only a matching approval</text>
-<path d="M615 844V900" stroke="#166f68" stroke-width="2.5"  fill="none" marker-end="url(#flow)"/>
-<path d="M412 945H195V845" stroke="#166f68" stroke-width="2.5"  fill="none" marker-end="url(#flow)"/>
-<text x="292" y="932" font-size="16" fill="#17665c" font-weight="600" text-anchor="middle">Result</text>
-<rect x="894" y="530" width="264" height="88" rx="14" fill="#ffffff" stroke="#bbced4" stroke-width="1.5"/><text x="1026" y="566" font-size="22" fill="#153b48" font-weight="700" text-anchor="middle">Checkpoints</text><text x="1026" y="595" font-size="16" fill="#153b48" font-weight="400" text-anchor="middle">State • next step • pause</text>
-<rect x="894" y="646" width="264" height="88" rx="14" fill="#ffffff" stroke="#bbced4" stroke-width="1.5"/><text x="1026" y="682" font-size="22" fill="#153b48" font-weight="700" text-anchor="middle">vc_threads</text><text x="1026" y="711" font-size="16" fill="#153b48" font-weight="400" text-anchor="middle">Customer • title • UUID</text>
-<rect x="894" y="762" width="264" height="88" rx="14" fill="#ffffff" stroke="#bbced4" stroke-width="1.5"/><text x="1026" y="798" font-size="22" fill="#153b48" font-weight="700" text-anchor="middle">vc_orders</text><text x="1026" y="827" font-size="16" fill="#153b48" font-weight="400" text-anchor="middle">Order body • version</text>
-<rect x="894" y="878" width="264" height="88" rx="14" fill="#ffffff" stroke="#bbced4" stroke-width="1.5"/><text x="1026" y="914" font-size="22" fill="#153b48" font-weight="700" text-anchor="middle">vc_receipts</text><text x="1026" y="943" font-size="16" fill="#153b48" font-weight="400" text-anchor="middle">Approved changes</text>
-<path d="M852 574H893" stroke="#75899a" stroke-width="2.5" stroke-dasharray="6 5" fill="none" marker-end="url(#data)"/>
-<path d="M818 945H855V864H893" stroke="#75899a" stroke-width="2.5" stroke-dasharray="6 5" fill="none" marker-end="url(#data)"/>
-<text x="1026" y="1001" font-size="15" fill="#17665c" font-weight="600" text-anchor="middle">Order + receipt commit together</text>
-<text x="894" y="155" font-size="17" fill="#355369" font-weight="600" text-anchor="middle">Streamlit reopens a saved thread</text>
-<text x="894" y="181" font-size="17" fill="#355369" font-weight="400" text-anchor="middle">and renders its messages or review.</text>
+<rect x="0" y="0" width="1320" height="1350" rx="0" fill="#ffffff" stroke="none" stroke-width="1.6"/>
+<text x="36" y="45" font-size="19" fill="#137368" font-weight="700" text-anchor="start">VOXCART    /    PHASE 2</text>
+<text x="34" y="95" font-size="40" fill="#113745" font-weight="700" text-anchor="start">Policy retrieval and order decisions</text>
+<rect x="910" y="37" width="378" height="54" rx="27" fill="#fff3d9" stroke="#e4ba68" stroke-width="1.6"/>
+<text x="1099" y="71" font-size="23" fill="#794618" font-weight="700" text-anchor="middle">Recommendations only</text>
+<rect x="32" y="128" width="724" height="1018" rx="20" fill="#f2f7f9" stroke="#d5e4ea" stroke-width="1.6"/>
+<text x="58" y="167" font-size="18" fill="#3d6170" font-weight="700" text-anchor="start">01    /    LANGGRAPH WORKFLOW</text>
+<rect x="147" y="190" width="494" height="82" rx="14" fill="#fff" stroke="#bed3dc" stroke-width="1.6"/>
+<text x="394" y="223" font-size="22" fill="#133847" font-weight="700" text-anchor="middle">Streamlit chat and context</text>
+<text x="394" y="252" font-size="18" fill="#133847" font-weight="400" text-anchor="middle">Mask input and verify thread ownership</text>
+<path d="M394 272V301" fill="none" stroke="#167468" stroke-width="2.6" marker-end="url(#m0)"/>
+<rect x="147" y="303" width="494" height="82" rx="14" fill="#def4eb" stroke="#74bbab" stroke-width="1.6"/>
+<text x="394" y="336" font-size="22" fill="#10584f" font-weight="700" text-anchor="middle">Supervisor</text>
+<text x="394" y="365" font-size="18" fill="#10584f" font-weight="400" text-anchor="middle">Resolve follow-ups and classify one or more intents</text>
+<path d="M394 385V409H222V435" fill="none" stroke="#167468" stroke-width="2.6" marker-end="url(#m0)"/>
+<path d="M394 409H566V435" fill="none" stroke="#167468" stroke-width="2.6" marker-end="url(#m0)"/>
+<rect x="65" y="437" width="314" height="82" rx="14" fill="#fff" stroke="#bed3dc" stroke-width="1.6"/>
+<text x="222" y="470" font-size="22" fill="#133847" font-weight="700" text-anchor="middle">Order subgraph</text>
+<text x="222" y="499" font-size="18" fill="#133847" font-weight="400" text-anchor="middle">Read verified customer orders</text>
+<rect x="409" y="437" width="314" height="82" rx="14" fill="#eee9ff" stroke="#b4a6e2" stroke-width="1.6"/>
+<text x="566" y="470" font-size="22" fill="#483580" font-weight="700" text-anchor="middle">Policy subgraph</text>
+<text x="566" y="499" font-size="18" fill="#483580" font-weight="400" text-anchor="middle">Retrieve applicable clauses</text>
+<path d="M222 519V543H394V568" fill="none" stroke="#167468" stroke-width="2.6" marker-end="url(#m0)"/>
+<path d="M566 519V543H394" stroke="#167468" stroke-width="2.6" fill="none"/>
+<rect x="147" y="570" width="494" height="82" rx="14" fill="#def4eb" stroke="#74bbab" stroke-width="1.6"/>
+<text x="394" y="603" font-size="22" fill="#10584f" font-weight="700" text-anchor="middle">Join and dispatch</text>
+<text x="394" y="632" font-size="18" fill="#10584f" font-weight="400" text-anchor="middle">Select both checks, one check or neither</text>
+<path d="M394 652V675H210V700" fill="none" stroke="#167468" stroke-width="2.6" marker-end="url(#m0)"/>
+<path d="M394 675H578V700" fill="none" stroke="#167468" stroke-width="2.6" marker-end="url(#m0)"/>
+<rect x="65" y="702" width="290" height="82" rx="14" fill="#fff" stroke="#bed3dc" stroke-width="1.6"/>
+<text x="210" y="735" font-size="22" fill="#133847" font-weight="700" text-anchor="middle">Inventory</text>
+<text x="210" y="764" font-size="18" fill="#133847" font-weight="400" text-anchor="middle">Variants and available units</text>
+<rect x="433" y="702" width="290" height="82" rx="14" fill="#fff" stroke="#bed3dc" stroke-width="1.6"/>
+<text x="578" y="735" font-size="22" fill="#133847" font-weight="700" text-anchor="middle">Refund estimate</text>
+<text x="578" y="764" font-size="18" fill="#133847" font-weight="400" text-anchor="middle">Discount, tax, fees and cap</text>
+<path d="M394 675V826" fill="none" stroke="#167468" stroke-width="2.6" marker-end="url(#m0)"/>
+<path d="M210 784V806H263V828" fill="none" stroke="#167468" stroke-width="2.6" marker-end="url(#m0)"/>
+<path d="M578 784V806H525V828" fill="none" stroke="#167468" stroke-width="2.6" marker-end="url(#m0)"/>
+<rect x="147" y="830" width="494" height="82" rx="14" fill="#fff" stroke="#bed3dc" stroke-width="1.6"/>
+<text x="394" y="863" font-size="22" fill="#133847" font-weight="700" text-anchor="middle">Synthesizer</text>
+<text x="394" y="892" font-size="18" fill="#133847" font-weight="400" text-anchor="middle">Combine order facts, evidence and estimates</text>
+<path d="M394 912V938" fill="none" stroke="#167468" stroke-width="2.6" marker-end="url(#m0)"/>
+<rect x="147" y="942" width="494" height="82" rx="14" fill="#fff3d9" stroke="#e4ba68" stroke-width="1.6"/>
+<text x="394" y="975" font-size="22" fill="#794618" font-weight="700" text-anchor="middle">Business rules and decision router</text>
+<text x="394" y="1004" font-size="18" fill="#794618" font-weight="400" text-anchor="middle">Evaluate each item and flag any required review</text>
+<path d="M394 1024V1046" fill="none" stroke="#167468" stroke-width="2.6" marker-end="url(#m0)"/>
+<rect x="75" y="1050" width="638" height="82" rx="14" fill="#123d46" stroke="#123d46" stroke-width="1.6"/>
+<text x="394" y="1083" font-size="22" fill="#fff" font-weight="700" text-anchor="middle">Response and audit</text>
+<text x="394" y="1112" font-size="18" fill="#d6fff3" font-weight="400" text-anchor="middle">Show reasons, citations and next steps in chat</text>
+<rect x="788" y="128" width="500" height="244" rx="20" fill="#f5f4fc" stroke="#dfd9f1" stroke-width="1.6"/>
+<text x="813" y="167" font-size="18" fill="#57458d" font-weight="700" text-anchor="start">02    /    POLICY INGESTION</text>
+<text x="1038" y="210" font-size="22" fill="#443675" font-weight="700" text-anchor="middle">Markdown · PDF · TXT · JSON</text>
+<text x="1038" y="242" font-size="19" fill="#24495b" font-weight="400" text-anchor="middle">Split clauses and preserve metadata</text>
+<path d="M1038 254V282" fill="none" stroke="#6958a5" stroke-width="2.6" marker-end="url(#m1)"/>
+<text x="1038" y="311" font-size="22" fill="#443675" font-weight="700" text-anchor="middle">OpenAI or local embeddings</text>
+<text x="1038" y="342" font-size="19" fill="#24495b" font-weight="400" text-anchor="middle">Index by policy ID, version and clause</text>
+<rect x="788" y="400" width="500" height="746" rx="20" fill="#f5f4fc" stroke="#dfd9f1" stroke-width="1.6"/>
+<text x="813" y="440" font-size="18" fill="#57458d" font-weight="700" text-anchor="start">03    /    INSIDE THE POLICY SUBGRAPH</text>
+<path d="M723 478H788" stroke="#6958a5" stroke-width="3" stroke-dasharray="6 6"/>
+<path d="M1038 372V398" fill="none" stroke="#6958a5" stroke-width="2.6" marker-end="url(#m1)"/>
+<rect x="818" y="465" width="440" height="82" rx="14" fill="#eee9ff" stroke="#b4a6e2" stroke-width="1.6"/>
+<text x="1038" y="498" font-size="22" fill="#483580" font-weight="700" text-anchor="middle">Query and metadata</text>
+<text x="1038" y="527" font-size="18" fill="#483580" font-weight="400" text-anchor="middle">Filter by date, region and product category</text>
+<path d="M1038 547V570H921V598" fill="none" stroke="#6958a5" stroke-width="2.6" marker-end="url(#m1)"/>
+<path d="M1038 570H1155V598" fill="none" stroke="#6958a5" stroke-width="2.6" marker-end="url(#m1)"/>
+<rect x="813" y="600" width="216" height="82" rx="14" fill="#fff" stroke="#bed3dc" stroke-width="1.6"/>
+<text x="921" y="633" font-size="22" fill="#133847" font-weight="700" text-anchor="middle">Vector search</text>
+<text x="921" y="662" font-size="18" fill="#133847" font-weight="400" text-anchor="middle">Cosine similarity</text>
+<rect x="1047" y="600" width="216" height="82" rx="14" fill="#fff" stroke="#bed3dc" stroke-width="1.6"/>
+<text x="1155" y="633" font-size="22" fill="#133847" font-weight="700" text-anchor="middle">BM25</text>
+<text x="1155" y="662" font-size="18" fill="#133847" font-weight="400" text-anchor="middle">Keyword matches</text>
+<path d="M921 682V706H1038V731" fill="none" stroke="#6958a5" stroke-width="2.6" marker-end="url(#m1)"/>
+<path d="M1155 682V706H1038" stroke="#6958a5" stroke-width="2.6" fill="none"/>
+<rect x="818" y="733" width="440" height="82" rx="14" fill="#eee9ff" stroke="#b4a6e2" stroke-width="1.6"/>
+<text x="1038" y="766" font-size="22" fill="#483580" font-weight="700" text-anchor="middle">Reciprocal rank fusion</text>
+<text x="1038" y="795" font-size="18" fill="#483580" font-weight="400" text-anchor="middle">Merge, optionally rerank and deduplicate</text>
+<path d="M1038 815V841" fill="none" stroke="#6958a5" stroke-width="2.6" marker-end="url(#m1)"/>
+<rect x="818" y="845" width="440" height="82" rx="14" fill="#fff" stroke="#bed3dc" stroke-width="1.6"/>
+<text x="1038" y="878" font-size="22" fill="#133847" font-weight="700" text-anchor="middle">Evidence validation</text>
+<text x="1038" y="907" font-size="18" fill="#133847" font-weight="400" text-anchor="middle">Check versions, digests and rule terms</text>
+<path d="M1038 927V953" fill="none" stroke="#6958a5" stroke-width="2.6" marker-end="url(#m1)"/>
+<rect x="818" y="957" width="440" height="82" rx="14" fill="#eee9ff" stroke="#b4a6e2" stroke-width="1.6"/>
+<text x="1038" y="990" font-size="22" fill="#483580" font-weight="700" text-anchor="middle">Structured evidence</text>
+<text x="1038" y="1019" font-size="18" fill="#483580" font-weight="400" text-anchor="middle">Return clauses, sources, scores and status</text>
+<text x="1038" y="1083" font-size="19" fill="#57458d" font-weight="600" text-anchor="middle">Missing or conflicting evidence blocks</text>
+<text x="1038" y="1110" font-size="19" fill="#57458d" font-weight="600" text-anchor="middle">an eligibility recommendation.</text>
+<rect x="32" y="1170" width="1256" height="154" rx="18" fill="#eaf5f2" stroke="#bfded5" stroke-width="1.6"/>
+<text x="58" y="1208" font-size="18" fill="#126156" font-weight="700" text-anchor="start">04    /    PERSISTENCE</text>
+<text x="1260" y="1208" font-size="19" fill="#126156" font-weight="600" text-anchor="end">PostgreSQL + pgvector    /    SQLite for local demos</text>
+<text x="192" y="1256" font-size="22" fill="#163e45" font-weight="700" text-anchor="middle">Conversation</text>
+<text x="192" y="1290" font-size="18" fill="#24495b" font-weight="400" text-anchor="middle">Threads and checkpoints</text>
+<text x="504" y="1256" font-size="22" fill="#163e45" font-weight="700" text-anchor="middle">Order data</text>
+<text x="504" y="1290" font-size="18" fill="#24495b" font-weight="400" text-anchor="middle">Items and order versions</text>
+<text x="816" y="1256" font-size="22" fill="#163e45" font-weight="700" text-anchor="middle">Policy index</text>
+<text x="816" y="1290" font-size="18" fill="#24495b" font-weight="400" text-anchor="middle">Documents and vectors</text>
+<text x="1128" y="1256" font-size="22" fill="#163e45" font-weight="700" text-anchor="middle">Decision history</text>
+<text x="1128" y="1290" font-size="18" fill="#24495b" font-weight="400" text-anchor="middle">Rule results and audits</text>
 </g></svg>
-

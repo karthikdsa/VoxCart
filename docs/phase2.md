@@ -1,6 +1,8 @@
 # VoxCart Phase 2 architecture
 
-[Setup and examples](../README.md) · [Phase 1 architecture](architecture.md)
+[Setup and examples](../README.md) · [Architecture overview](architecture.md) | [Phase 1 architecture](phase1.md)
+
+![VoxCart Phase 2 workflow with parallel order and policy retrieval, hybrid search, optional inventory and refund checks, and item-level recommendations](architecture.svg)
 
 ## Application and data boundaries
 

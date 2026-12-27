@@ -2,7 +2,13 @@
 
 Phase 2 adds policy retrieval and item-level recommendations to the Phase 1 Streamlit and LangGraph application. It explains eligibility, estimates refunds and checks mock inventory. **Phase 2 never issues payments, changes orders, reserves stock or interrupts for approval.** A review indicator describes what a future workflow would require.
 
-[Architecture and graph diagrams](docs/phase2.md) · [Policy library](policies) · [Executable rules](config/rules.json) · [Evaluation labels](evaluation/cases.json) · [Phase 1 design](docs/architecture.md)
+[Architecture overview](docs/architecture.md) · [Policy library](policies) · [Executable rules](config/rules.json) · [Evaluation labels](evaluation/cases.json) · [Phase 1 design](docs/phase1.md)
+
+## Phase 2 architecture
+
+![VoxCart Phase 2 workflow with parallel order and policy retrieval, hybrid search, optional inventory and refund checks, and item-level recommendations](docs/architecture.svg)
+
+[Open SVG](docs/architecture.svg) | [Download PNG](docs/architecture.png) | [Explore the execution graphs](docs/phase2.md)
 
 ## Quick start with SQLite
 
