@@ -66,7 +66,7 @@ class Item(BaseModel):
         return self
 
 
-def facts(order, cid, data, manifest):
+def facts(order, cid, data, manifest, *, action=None):
     if not order:
         return None
     profile = data["customers"][cid]
@@ -85,7 +85,12 @@ def facts(order, cid, data, manifest):
                 color=line.get("color", color),
                 unit=line.get("unit", price),
                 quantity=qty,
-                returned=line.get("returned", 0),
+                returned=line.get("returned", 0)
+                + (
+                    line.get("awaiting_receipt", 0) + line.get("inspected", 0)
+                    if action in {"return", "exchange", "damage"}
+                    else 0
+                ),
                 discount=line.get("discount", 0),
                 tax=line.get("tax", 0),
                 paid=line.get("paid", price * qty),

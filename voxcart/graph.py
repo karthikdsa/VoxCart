@@ -176,7 +176,15 @@ def lookup_order(store, customer, order_id):
     return store.orders(customer).get(order_id)
 
 
-def build(store, saver, *, phase=1):
+def build(store, saver, *, phase=1, principal=None):
+    if phase == 3:
+        from .approval import authorize
+        from .workflow import recommendations
+
+        if principal is None:
+            raise PermissionError("Sign in required")
+        authorize(principal, "CUSTOMER")
+        return recommendations(store, saver, principal)
     if phase == 2:
         from .workflow import recommendations
 

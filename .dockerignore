@@ -1,0 +1,17 @@
+*
+!app.py
+!pyproject.toml
+!uv.lock
+!config/
+!config/*.json
+!migrations/
+!migrations/*.sql
+!policies/
+!policies/*.md
+!voxcart/
+!voxcart/*.py
+!.streamlit/
+!.streamlit/config.toml
+.streamlit/secrets.toml
+**/__pycache__/
+

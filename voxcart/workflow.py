@@ -1,7 +1,9 @@
 import json
 import logging
 import operator
+import re
 import sqlite3
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 from time import perf_counter
 from typing import Annotated, TypedDict
@@ -13,7 +15,7 @@ from langgraph.types import Overwrite
 from openai import OpenAIError
 
 from .commerce import commerce, facts, inventory, refund
-from .context import requests
+from .context import NUMBER, requests
 from .decisions import categories, decide
 from .graph import State, lookup_order, subgraph
 from .knowledge import rules
@@ -23,6 +25,7 @@ logger = logging.getLogger(__name__)
 
 
 class Advice(State, total=False):
+    destination: str | None
     address_ok: bool
     shipping: int
     carry: dict
@@ -38,6 +41,7 @@ class Advice(State, total=False):
     estimates: dict
     jobs: list
     decisions: list
+    action_ids: list
     routes: list
     failures: Annotated[dict, operator.or_]
 
@@ -46,7 +50,7 @@ class Orders(TypedDict):
     lines: list
 
 
-def lines(db, s):
+def lines(db, s, *, controlled=False):
     data = commerce()
     results = []
     for req in s["requests"]:
@@ -55,7 +59,13 @@ def lines(db, s):
             if req["order_id"]
             else None
         )
-        order = facts(raw, s["customer"], data, s["manifest"])
+        order = facts(
+            raw,
+            s["customer"],
+            data,
+            s["manifest"],
+            action=req["action"] if controlled else None,
+        )
         items = order["items"] if order else []
         if req["item"]:
             items = [i for i in items if i["item_id"] == req["item"]]
@@ -89,12 +99,14 @@ def audit(db, s):
             )
 
 
-def recommendations(db, saver):
+def recommendations(db, saver, principal=None):
     search = policy_graph(db)
 
     def context(s, config):
         start = perf_counter()
         tid = config["configurable"]["thread_id"]
+        if principal and s["customer"] != principal.customer:
+            raise PermissionError("Wrong account")
         if tid not in db.threads(s["customer"]):
             raise PermissionError("Conversation unavailable for this account")
         return {
@@ -121,6 +133,32 @@ def recommendations(db, saver):
 
     def supervisor(s):
         batch = requests(s)
+        if principal:
+            owned = db.orders(s["customer"])
+            for req in batch:
+                if req["action"] == "address":
+                    req["destination"] = s.get("destination")
+                # Bind named products only when one line on this account matches.
+                if not req["general"] and not re.search(
+                    NUMBER, req["question"], re.IGNORECASE
+                ):
+                    matches = [
+                        oid
+                        for oid, order in owned.items()
+                        if re.search(
+                            r"\b" + re.escape(order["sku"]) + r"\b",
+                            req["question"],
+                            re.IGNORECASE,
+                        )
+                    ]
+                    if matches:
+                        req["order_id"] = matches[0] if len(matches) == 1 else None
+                if (
+                    req["action"] == "refund"
+                    and req["quantity"] == 0
+                    and "partial" in req["question"].lower()
+                ):
+                    req["quantity"] = None
         last = batch[-1]
         return {
             "requests": batch,
@@ -133,13 +171,13 @@ def recommendations(db, saver):
         }
 
     def lookup(s):
-        return {"lines": lines(db, s)}
+        return {"lines": lines(db, s, controlled=bool(principal))}
 
     def policies(s):
         # A separate scoped read supplies applicability metadata without waiting
         # for the order branch. Reject mismatched versions at the join.
         retrieved = []
-        for job in lines(db, s):
+        for job in lines(db, s, controlled=bool(principal)):
             req, order, item = job["request"], job["order"], job["item"]
             cats = categories(req["action"], order, s["manifest"])
             ev = {"status": "INSUFFICIENT_POLICY_EVIDENCE", "clauses": []}
@@ -170,11 +208,20 @@ def recommendations(db, saver):
         return nodes or "synthesizer"
 
     def inventory_agent(s):
+        def availability(j):
+            result = inventory(
+                j["item"], j["request"], s["manifest"]["exchange"]["terms"]
+            )
+            if principal:
+                from .actions import remaining
+
+                with db.transaction() as run:
+                    remaining(run, result, j["request"]["quantity"])
+            return result
+
         return {
             "stock": {
-                str(i): inventory(
-                    j["item"], j["request"], s["manifest"]["exchange"]["terms"]
-                )
+                str(i): availability(j)
                 for i, j in enumerate(s["lines"])
                 if j["item"] and j["request"]["action"] in ("exchange", "damage")
             }
@@ -319,7 +366,8 @@ def recommendations(db, saver):
                 prefix += f" · item {d['item_id']}"
             refs = " · ".join(d["references"])
             messages.append(
-                f"{prefix} — {d['explanation']} {d['next_action']}"
+                f"{prefix} — {d['explanation']} "
+                + ("" if principal and d["proposed_action"] else d["next_action"])
                 + (f" [{refs}]" if refs else "")
             )
         elapsed = round((perf_counter() - s["started"]) * 1000, 2)
@@ -411,6 +459,24 @@ def recommendations(db, saver):
     graph.add_edge("refund", "synthesizer")
     graph.add_edge("synthesizer", "business_rules")
     graph.add_edge("business_rules", "decision_router")
-    graph.add_edge("decision_router", "response")
+    if principal:
+        from .actions import create_actions
+        from .hitl import process
+        from .ledger import read
+
+        def launch(s, config):
+            ids = create_actions(db, principal, s, config["configurable"]["thread_id"])
+            if ids:
+                with ThreadPoolExecutor(max_workers=min(4, len(ids))) as pool:
+                    list(pool.map(lambda rid: process(db, rid), ids))
+            with db.transaction() as run:
+                statuses = [read(run, rid).status for rid in ids]
+            return {"action_ids": ids, "routes": statuses or s["routes"]}
+
+        graph.add_node("action_workflows", launch)
+        graph.add_edge("decision_router", "action_workflows")
+        graph.add_edge("action_workflows", "response")
+    else:
+        graph.add_edge("decision_router", "response")
     graph.add_edge("response", END)
     return graph.compile(checkpointer=saver)

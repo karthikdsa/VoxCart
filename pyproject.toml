@@ -3,7 +3,7 @@ name = "voxcart"
 version = "0.1.0"
 requires-python = ">=3.12,<3.13"
 dependencies = [
-  "streamlit>=1.50,<2",
+  "streamlit[auth]>=1.69,<2",
   "langgraph>=1.0,<2",
   "langgraph-checkpoint-postgres>=3,<4",
   "langgraph-checkpoint-sqlite>=3,<4",

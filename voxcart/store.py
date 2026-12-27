@@ -10,6 +10,8 @@ from langgraph.checkpoint.sqlite import SqliteSaver
 
 CUSTOMERS = {"C1": "Maya Chen", "C2": "Jon Bell"}
 PRODUCTS = {
+    "jeans": ("Straight jeans", 84, ["S", "M", "L"]),
+    "jacket": ("Field jacket", 145, ["M", "L"]),
     "tee": ("Everyday cotton tee", 32, ["S", "M", "L", "XL"]),
     "bag": ("Canvas weekender", 96, []),
     "cap": ("Ridge cap", 24, []),
@@ -32,13 +34,17 @@ class Store:
         self.pg = url.startswith(("postgres://", "postgresql://"))
 
     @contextmanager
-    def transaction(self):
+    def transaction(self, *, write=False):
         db = (
             psycopg.connect(self.url, connect_timeout=5)
             if self.pg
             else sqlite3.connect(self.url, timeout=15)
         )
         try:
+            if not self.pg:
+                db.execute("PRAGMA foreign_keys=ON")
+                if write:
+                    db.execute("BEGIN IMMEDIATE")
             with db:
 
                 def run(sql, *args):
