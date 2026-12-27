@@ -62,8 +62,8 @@ def classify(text, pending):
 
             model = ChatOpenAI(
                 model=os.getenv("OPENAI_MODEL", "gpt-4o-mini"),
-                timeout=12,
-                max_retries=0,
+                timeout=float(os.getenv("MODEL_TIMEOUT", "12")),
+                max_retries=2,
             )
             parsed = model.with_structured_output(Intent).invoke(
                 [

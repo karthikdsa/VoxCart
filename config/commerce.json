@@ -1,0 +1,224 @@
+{
+  "catalog": {
+    "tee": [
+      "apparel",
+      3200,
+      "M",
+      "blue"
+    ],
+    "bag": [
+      "accessories",
+      9600,
+      "OS",
+      "black"
+    ],
+    "cap": [
+      "accessories",
+      2400,
+      "OS",
+      "black"
+    ],
+    "shoe": [
+      "footwear",
+      12000,
+      "9",
+      "black"
+    ]
+  },
+  "inventory": [
+    {
+      "sku": "tee-S-blue",
+      "product": "tee",
+      "size": "S",
+      "color": "blue",
+      "atp": 5,
+      "price": 3200
+    },
+    {
+      "sku": "tee-S-red",
+      "product": "tee",
+      "size": "S",
+      "color": "red",
+      "atp": 5,
+      "price": 3500
+    },
+    {
+      "sku": "tee-M-blue",
+      "product": "tee",
+      "size": "M",
+      "color": "blue",
+      "atp": 5,
+      "price": 3200
+    },
+    {
+      "sku": "tee-M-red",
+      "product": "tee",
+      "size": "M",
+      "color": "red",
+      "atp": 5,
+      "price": 3500
+    },
+    {
+      "sku": "tee-L-blue",
+      "product": "tee",
+      "size": "L",
+      "color": "blue",
+      "atp": 5,
+      "price": 3200
+    },
+    {
+      "sku": "tee-L-red",
+      "product": "tee",
+      "size": "L",
+      "color": "red",
+      "atp": 5,
+      "price": 3500
+    },
+    {
+      "sku": "tee-XL-blue",
+      "product": "tee",
+      "size": "XL",
+      "color": "blue",
+      "atp": 0,
+      "price": 3200
+    },
+    {
+      "sku": "tee-XL-red",
+      "product": "tee",
+      "size": "XL",
+      "color": "red",
+      "atp": 0,
+      "price": 3500
+    },
+    {
+      "sku": "bag-OS-black",
+      "product": "bag",
+      "size": "OS",
+      "color": "black",
+      "atp": 5,
+      "price": 9600
+    },
+    {
+      "sku": "cap-OS-black",
+      "product": "cap",
+      "size": "OS",
+      "color": "black",
+      "atp": 5,
+      "price": 2400
+    },
+    {
+      "sku": "shoe-7-black",
+      "product": "shoe",
+      "size": "7",
+      "color": "black",
+      "atp": 5,
+      "price": 12000
+    },
+    {
+      "sku": "shoe-8-black",
+      "product": "shoe",
+      "size": "8",
+      "color": "black",
+      "atp": 5,
+      "price": 12000
+    },
+    {
+      "sku": "shoe-9-black",
+      "product": "shoe",
+      "size": "9",
+      "color": "black",
+      "atp": 5,
+      "price": 12000
+    },
+    {
+      "sku": "shoe-10-black",
+      "product": "shoe",
+      "size": "10",
+      "color": "black",
+      "atp": 5,
+      "price": 12000
+    }
+  ],
+  "customers": {
+    "C1": {
+      "region": "US",
+      "verified": true
+    },
+    "C2": {
+      "region": "US",
+      "verified": true
+    }
+  },
+  "orders": {
+    "1001": {
+      "quantity": 2,
+      "discount": 800,
+      "tax": 448,
+      "paid": 6048
+    },
+    "1002": {
+      "fulfillment_clear": true,
+      "age_hours": 1
+    },
+    "1004": {
+      "holiday": false
+    },
+    "2001": {
+      "sku": "shoe",
+      "days": 42,
+      "holiday": true
+    },
+    "2002": {
+      "sku": "cap",
+      "days": 3,
+      "final": true
+    },
+    "2003": {
+      "sku": "bag",
+      "days": 4,
+      "quantity": 3,
+      "paid": 28800
+    },
+    "2004": {
+      "sku": "tee",
+      "days": 7,
+      "prior": 3200
+    },
+    "2005": {
+      "sku": "cap",
+      "days": 3,
+      "returned": 1
+    },
+    "2006": {
+      "sku": "bag",
+      "status": "Processing",
+      "age_hours": 7,
+      "fulfillment_clear": false
+    },
+    "2007": {
+      "sku": "tee",
+      "days": 2,
+      "items": [
+        {
+          "sku": "tee",
+          "size": "M"
+        },
+        {
+          "sku": "cap",
+          "final": true
+        }
+      ]
+    },
+    "2008": {
+      "sku": "cap",
+      "status": "Confirmed",
+      "age_hours": 1
+    },
+    "2009": {
+      "sku": "shoe",
+      "days": 1,
+      "size": "8",
+      "prior": 1000
+    }
+  }
+}

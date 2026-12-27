@@ -34,7 +34,7 @@ class Store:
     @contextmanager
     def transaction(self):
         db = (
-            psycopg.connect(self.url)
+            psycopg.connect(self.url, connect_timeout=5)
             if self.pg
             else sqlite3.connect(self.url, timeout=15)
         )

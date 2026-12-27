@@ -2,6 +2,7 @@ from streamlit.testing.v1 import AppTest
 
 
 def test_review_in_chat(tmp_path, monkeypatch):
+    monkeypatch.setenv("VOXCART_PHASE", "1")
     monkeypatch.setenv("DATABASE_URL", str(tmp_path / "ui.sqlite"))
     monkeypatch.setenv("OPENAI_API_KEY", "")
     app = AppTest.from_file("../app.py", default_timeout=20).run()
@@ -17,6 +18,7 @@ def test_review_in_chat(tmp_path, monkeypatch):
 
 
 def test_reopen_pending_chat(tmp_path, monkeypatch):
+    monkeypatch.setenv("VOXCART_PHASE", "1")
     monkeypatch.setenv("DATABASE_URL", str(tmp_path / "resume.sqlite"))
     monkeypatch.setenv("OPENAI_API_KEY", "")
     app = AppTest.from_file("../app.py", default_timeout=20).run()

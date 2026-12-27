@@ -1,0 +1,116 @@
+{
+  "return": {
+    "id": "RET",
+    "version": 1,
+    "clause": "RET-1",
+    "terms": {
+      "days": 30,
+      "statuses": [
+        "Delivered"
+      ],
+      "exclude_final": true
+    },
+    "digest": "30c7e78ba98ce89c10e495790103b7961981276d558b5f6f5c8daaec467ba7e6"
+  },
+  "exchange": {
+    "id": "EXC",
+    "version": 1,
+    "clause": "EXC-1",
+    "terms": {
+      "same_product": true,
+      "require_stock": true
+    },
+    "digest": "ea42f4969f4d7bcd92ffc02b453de6776422a24feec4ed619fa413e171a9db3c"
+  },
+  "refund": {
+    "id": "REF",
+    "version": 1,
+    "clause": "REF-1",
+    "terms": {
+      "limit": 25000,
+      "fee": 0,
+      "method": "original",
+      "currency": "USD"
+    },
+    "digest": "abe66033971275941133d1072169f63f6205e553f232e333069db8baf3ca9de2"
+  },
+  "cancel": {
+    "id": "CAN",
+    "version": 1,
+    "clause": "CAN-1",
+    "terms": {
+      "allowed": [
+        "Created",
+        "Confirmed"
+      ],
+      "validate": [
+        "Processing"
+      ]
+    },
+    "digest": "36c5bb862bb48d53c30c714a0aec6ceb77d80c1a7d8673b8600d0cf15f3beb42"
+  },
+  "address": {
+    "id": "MOD",
+    "version": 1,
+    "clause": "MOD-1",
+    "terms": {
+      "allowed": [
+        "Created",
+        "Confirmed",
+        "Processing"
+      ],
+      "cutoff_hours": 4,
+      "pattern": "^\\d{1,6} [A-Za-z][A-Za-z .'-]{1,60}, [A-Za-z .'-]+, [A-Z]{2} \\d{5}$",
+      "surcharges": {
+        "AK": 1500,
+        "HI": 1500
+      }
+    },
+    "digest": "5b30183eca35c06c320478f9ef89cc453242d0c46f85385383f2e984be9e6f30"
+  },
+  "damage": {
+    "id": "DMG",
+    "version": 1,
+    "clause": "DMG-1",
+    "terms": {
+      "days": 14,
+      "statuses": [
+        "Delivered"
+      ],
+      "review": true
+    },
+    "digest": "e216563232c2ce941dadf1cf393fa8bf596e1450de0fe6d10f52694cf50e5147"
+  },
+  "shipping": {
+    "id": "SHP",
+    "version": 1,
+    "clause": "SHP-1",
+    "terms": {
+      "days": [
+        3,
+        7
+      ]
+    },
+    "digest": "9d9b73bdd89a7d3725ff978bd5f65d15a27958ad0f28e7f715d4b0350afdac05"
+  },
+  "holiday": {
+    "id": "HOL",
+    "version": 1,
+    "clause": "HOL-1",
+    "terms": {
+      "start": "11-15",
+      "end": "12-31",
+      "days": 60
+    },
+    "digest": "3e4115929bdf5d9f16a8cd99f5847693c182ede6049594f6a754a6f54cf001ec"
+  },
+  "exception": {
+    "id": "EXP",
+    "version": 1,
+    "clause": "EXP-1",
+    "terms": {
+      "late_review": true
+    },
+    "digest": "9fc25e3c1de1f4cddfd53c55cecbf12bb63303513fd57366445ea27cf5291c6d"
+  }
+}

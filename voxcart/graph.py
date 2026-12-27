@@ -43,8 +43,8 @@ class PolicyResult(TypedDict):
     rule: tuple[str, str] | None
 
 
-def subgraph(name, task, output):
-    graph = StateGraph(State, output_schema=output)
+def subgraph(name, task, output, state=State):
+    graph = StateGraph(state, output_schema=output)
     graph.add_node(name, task)
     graph.add_edge(START, name)
     graph.add_edge(name, END)
@@ -97,7 +97,7 @@ def synthesize(s: State):
         item += f" ({order['size']})"
     if action == "status":
         details = f" on {order['delivered']}" if order["status"] == "Delivered" else ""
-        if order["status"] == "Processing":
+        if order["status"] == "Processing" and order.get("address"):
             details = f" · Shipping to {order['address']}"
         return reply(s, f"{item} · ${price} — {order['status']}{details}.")
     required, new_status = s["rule"]
@@ -172,9 +172,18 @@ def review(s: State):
     }
 
 
-def build(store, saver):
+def lookup_order(store, customer, order_id):
+    return store.orders(customer).get(order_id)
+
+
+def build(store, saver, *, phase=1):
+    if phase == 2:
+        from .workflow import recommendations
+
+        return recommendations(store, saver)
+
     def lookup(s: State):
-        return {"order": store.orders(s["customer"]).get(s["order_id"])}
+        return {"order": lookup_order(store, s["customer"], s["order_id"])}
 
     def policy(s: State):
         return {"rule": RULES.get(s["action"])}

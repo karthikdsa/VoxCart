@@ -1,6 +1,6 @@
-﻿services:
+services:
   postgres:
-    image: postgres:16
+    image: pgvector/pgvector:pg16
     environment:
       POSTGRES_USER: voxcart
       POSTGRES_DB: voxcart

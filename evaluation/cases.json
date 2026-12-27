@@ -1,0 +1,178 @@
+[
+  {
+    "text": "Can I return #1001?",
+    "intent": "return",
+    "policies": [
+      "RET"
+    ],
+    "status": "ELIGIBLE",
+    "reason": "RETURN_WINDOW"
+  },
+  {
+    "text": "Return #2001",
+    "intent": "return",
+    "policies": [
+      "HOL",
+      "RET"
+    ],
+    "status": "ELIGIBLE",
+    "reason": "RETURN_WINDOW"
+  },
+  {
+    "text": "Return #1004",
+    "intent": "return",
+    "policies": [
+      "EXP",
+      "RET"
+    ],
+    "status": "APPROVAL_REQUIRED",
+    "reason": "WINDOW_EXPIRED"
+  },
+  {
+    "text": "Return #2002",
+    "intent": "return",
+    "policies": [
+      "RET"
+    ],
+    "status": "NOT_ELIGIBLE",
+    "reason": "FINAL_SALE"
+  },
+  {
+    "text": "Refund 1 unit #1001",
+    "intent": "refund",
+    "policies": [
+      "RET",
+      "REF"
+    ],
+    "status": "ELIGIBLE",
+    "reason": "REFUND_ESTIMATE",
+    "cents": 3024
+  },
+  {
+    "text": "Money back #2003",
+    "intent": "refund",
+    "policies": [
+      "REF",
+      "RET"
+    ],
+    "status": "APPROVAL_REQUIRED",
+    "reason": "REFUND_REVIEW",
+    "cents": 28800
+  },
+  {
+    "text": "Refund #2004",
+    "intent": "refund",
+    "policies": [
+      "RET",
+      "REF"
+    ],
+    "status": "NOT_ELIGIBLE",
+    "reason": "NO_BALANCE",
+    "cents": 0
+  },
+  {
+    "text": "Refund #2009",
+    "intent": "refund",
+    "policies": [
+      "RET",
+      "REF"
+    ],
+    "status": "ELIGIBLE",
+    "reason": "REFUND_ESTIMATE",
+    "cents": 11000
+  },
+  {
+    "text": "Refund #1001",
+    "intent": "refund",
+    "policies": [
+      "RET",
+      "REF"
+    ],
+    "status": "ELIGIBLE",
+    "reason": "REFUND_ESTIMATE",
+    "cents": 6048
+  },
+  {
+    "text": "Exchange #1001 for size L",
+    "intent": "exchange",
+    "policies": [
+      "EXC",
+      "RET"
+    ],
+    "status": "ELIGIBLE",
+    "reason": "IN_STOCK"
+  },
+  {
+    "text": "Swap #1001 for size XL",
+    "intent": "exchange",
+    "policies": [
+      "RET",
+      "EXC"
+    ],
+    "status": "ALTERNATIVE_AVAILABLE",
+    "reason": "NO_STOCK"
+  },
+  {
+    "text": "Cancel #1003",
+    "intent": "cancel",
+    "policies": [
+      "CAN"
+    ],
+    "status": "NOT_ELIGIBLE",
+    "reason": "CANCEL_STATUS"
+  },
+  {
+    "text": "Cancel #1002",
+    "intent": "cancel",
+    "policies": [
+      "CAN"
+    ],
+    "status": "ELIGIBLE",
+    "reason": "CANCEL_ALLOWED"
+  },
+  {
+    "text": "Change address #2006",
+    "intent": "address",
+    "policies": [
+      "MOD"
+    ],
+    "status": "NOT_ELIGIBLE",
+    "reason": "CUTOFF"
+  },
+  {
+    "text": "Damaged product #1001",
+    "intent": "damage",
+    "policies": [
+      "DMG"
+    ],
+    "status": "APPROVAL_REQUIRED",
+    "reason": "DAMAGE_REVIEW"
+  },
+  {
+    "text": "Track #1001",
+    "intent": "status",
+    "policies": [
+      "SHP"
+    ],
+    "status": "ELIGIBLE",
+    "reason": "ORDER_STATUS"
+  },
+  {
+    "text": "What is your shipping policy?",
+    "intent": "shipping",
+    "policies": [
+      "SHP"
+    ],
+    "status": "ELIGIBLE",
+    "reason": "POLICY_INFORMATION"
+  },
+  {
+    "text": "What is the holiday return policy?",
+    "intent": "holiday",
+    "policies": [
+      "HOL"
+    ],
+    "status": "ELIGIBLE",
+    "reason": "POLICY_INFORMATION"
+  }
+]
